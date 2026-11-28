@@ -18,6 +18,7 @@
         <div class="chat-window" :id="'chat-window-' + index">
           <div v-for="(obj, idx) in tabMessages(index)" :key="idx">
               <span>[{{ obj.timestamp }}]</span>
+              <span v-if="obj.replayed" class="replayed" title="Replayed after reconnecting; the time is when it was replayed">↻</span>
               <span v-html="obj.msg" :class="obj.className"></span>
           </div>
         </div>
@@ -180,7 +181,8 @@ export default {
       const obj = {
         className: className,
         msg: message,
-        timestamp: DateTime.now().toFormat("hh:mm:ss a")
+        timestamp: DateTime.now().toFormat("hh:mm:ss a"),
+        replayed: aoClient.replaying
       };
       this.messages.push(obj)
 
@@ -477,6 +479,10 @@ export default {
 }
 span {
   margin: 0px 2px;
+}
+.replayed {
+  color: #9e9e9e;
+  cursor: help;
 }
 #blob-window-card {
   white-space: pre-wrap;

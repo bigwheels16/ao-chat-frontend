@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { aoClient } from '@/lib/core/ao_client'
 import { eventBus } from '@/lib/core/event_bus'
 import { Ping } from '@/lib/aochat/client_packets'
+import { CharacterName } from '@/lib/aochat/server_packets'
+import { Buffer } from 'buffer'
 
 // Stands in for the browser's WebSocket; tests drive its events
 class FakeWebSocket {
@@ -204,6 +206,29 @@ describe('aoClient session resume', () => {
     const ws = loggedIn()
     aoClient.disconnect()
     expect(ws.closedWith).toEqual({ code: 1000, reason: undefined })
+  })
+
+  it('handles a replayed packet like a live one, flagged as replayed while it is handled', () => {
+    // CharacterName: id 777, name "Bob"
+    const bytes = [0, 20, 0, 9, 0, 0, 3, 9, 0, 3, 66, 111, 98]
+    const seen = []
+    const onName = packet => seen.push([packet.name, aoClient.replaying])
+    eventBus.$on("incoming[" + CharacterName.id + "]", onName)
+    try {
+      const ws = loggedIn()
+      ws.receiveText({ type: 'replay', packet: Buffer.from(bytes).toString('base64') })
+      ws.receivePacket(bytes)
+    } finally {
+      eventBus.$off("incoming[" + CharacterName.id + "]", onName)
+    }
+    expect(seen).toEqual([['Bob', true], ['Bob', false]])
+    expect(aoClient.replaying).toBe(false)
+  })
+
+  it('ends the session on a replay message without a packet', () => {
+    loggedIn().receiveText({ type: 'replay' })
+    expect(aoClient.connectionStatus).toBe('disconnected')
+    expect(recorder.events).toContainEqual(['sessionEnded', 'the backend sent a malformed message'])
   })
 
   it('gives up on a name lookup the chat server never answers', async () => {

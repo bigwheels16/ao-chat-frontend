@@ -45,6 +45,8 @@ class AOClient {
     this.retryAttempt = 0
     this.retryTimer = null
     this.attemptTimer = null
+    // True while a replayed packet is handled, so what it adds to the chat can be marked
+    this.replaying = false
   }
 
   init = () => {
@@ -246,12 +248,15 @@ class AOClient {
       this.receiveControl(data)
       return
     }
+    this.receivePacket(Buffer.from(data), credentials)
+  }
 
+  // Handles one AO packet from the chat server
+  receivePacket = (buffer, credentials) => {
     this.waitingForPacket = false
     this.startKeepAlive()
     this.packetsReceived++
 
-    const buffer = Buffer.from(data)
     const [packet, ] = fromBuffer(server_packets.serverPacketList, buffer)
     console.log("Receiving: ", packet)
 
@@ -282,7 +287,8 @@ class AOClient {
     eventBus.$emit("incoming[" + packet.constructor.id + "]", packet)
   }
 
-  // Handles a JSON control message from the backend; unknown fields and types are ignored
+  // Handles a JSON message from the backend: a control message or a replayed packet. Unknown fields and types
+  // are ignored.
   receiveControl = (text) => {
     let msg
     try {
@@ -306,6 +312,18 @@ class AOClient {
       this.changeConnectionStatus("connected")
       this.startKeepAlive()
       eventBus.$emit("connectionResumed", { replayed: msg.replayed, dropped: msg.dropped })
+    } else if (msg.type === "replay") {
+      if (typeof msg.packet !== "string") {
+        console.error("Replay message without a packet")
+        this.endSession("the backend sent a malformed message")
+        return
+      }
+      this.replaying = true
+      try {
+        this.receivePacket(Buffer.from(msg.packet, "base64"), null)
+      } finally {
+        this.replaying = false
+      }
     } else {
       console.warn("Ignoring a control message of unknown type", msg.type)
     }

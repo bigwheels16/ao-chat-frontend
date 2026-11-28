@@ -41,7 +41,7 @@ When launching the client for the first time, four standard tabs are pre-configu
 If the connection to the backend drops after you've logged in, the status shows **Reconnecting...** and the client resumes the same chat server session, so your character stays logged in:
 - **Retries:** after 1, 2, 4, 8, 15 and 30 seconds, then every 30 seconds, until the backend's resume window ends. It retries at once when the browser comes back online.
 - **No answer:** if the keepalive gets no answer within 30 seconds, the client closes the connection with code `4000` and resumes on a new one.
-- **Replay:** the backend replays the packets you missed, and the chat window shows how many. Up to about 30 seconds of packets from just before the drop may show twice.
+- **Replay:** the backend replays the packets you missed, and the chat window shows how many. Lines from replayed packets are marked ↻; their time is when they were replayed. Up to about 30 seconds of packets from just before the drop may show twice.
 - **Full buffer:** if more arrived than the backend could hold, the oldest were dropped and the chat window says how many.
 - **Sending:** messages can't be sent while reconnecting; the chat window says so. Messages sent into a connection that had already died are lost.
 - **What ends it:** logging out, closing or reloading the page, a drop before login, or the backend ending the session ends it for good.
