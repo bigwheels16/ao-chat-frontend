@@ -24,6 +24,8 @@ const tell_command = {
         } else {
           eventBus.$emit("chatMessage", `Could not find character "${charName}".`)
         }
+      }).catch(function(e) {
+        eventBus.$emit("chatMessage", e.message)
       })
     } else {
       eventBus.$emit("newContext", `/tell ${charName}`)
@@ -116,6 +118,8 @@ const invite_command = {
       } else {
         eventBus.$emit("chatMessage", `Could not find character "${charName}".`)
       }
+    }).catch(function(e) {
+      eventBus.$emit("chatMessage", e.message)
     })
   }
 }
@@ -138,6 +142,8 @@ const kick_command = {
       } else {
         eventBus.$emit("chatMessage", `Could not find character "${charName}".`)
       }
+    }).catch(function(e) {
+      eventBus.$emit("chatMessage", e.message)
     })
   }
 }
@@ -173,6 +179,8 @@ const leave_command = {
       } else {
         eventBus.$emit("chatMessage", `Could not find character "${charName}".`)
       }
+    }).catch(function(e) {
+      eventBus.$emit("chatMessage", e.message)
     })
   }
 }
@@ -194,6 +202,8 @@ const join_command = {
       } else {
         eventBus.$emit("chatMessage", `Could not find character "${charName}".`)
       }
+    }).catch(function(e) {
+      eventBus.$emit("chatMessage", e.message)
     })
   }
 }

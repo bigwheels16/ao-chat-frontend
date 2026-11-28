@@ -142,3 +142,10 @@ export function serverListUrl(baseUrl) {
   url.pathname = url.pathname.replace(/\/+$/, "")
   return url.toString()
 }
+
+// Backend URL that resumes a session on one chat server: that server's URL with /resume appended
+export function resumeUrl(connectUrl) {
+  const url = parseBaseUrl(connectUrl)
+  url.pathname = url.pathname.replace(/\/+$/, "") + "/resume"
+  return url.toString()
+}

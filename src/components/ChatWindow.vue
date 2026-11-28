@@ -301,8 +301,29 @@ export default {
       this.showBlob(contents)
     })
 
+    // Losing and resuming a connection have messages of their own
     eventBus.$on("connectionStatusChanged", (oldStatus, newStatus) => {
-      this.addMessage("State changed to " + newStatus)
+      if (oldStatus !== "reconnecting" && newStatus !== "reconnecting") {
+        this.addMessage("State changed to " + newStatus)
+      }
+    })
+
+    eventBus.$on("connectionLost", () => {
+      this.addMessage("Connection lost, reconnecting...")
+    })
+
+    eventBus.$on("connectionResumed", ({ replayed, dropped }) => {
+      let message = `Reconnected: ${replayed} packets replayed`
+      if (dropped > 0) {
+        message += `, ${dropped} dropped while you were away (buffer full)`
+      }
+      this.addMessage(message)
+    })
+
+    eventBus.$on("sessionEnded", (reason) => {
+      if (reason) {
+        this.addMessage("Disconnected: " + reason)
+      }
     })
 
     eventBus.$receivePacket(server_packets.LoginOK.id, () => {
@@ -336,7 +357,11 @@ export default {
       const charDisplay = this.wrapClickAction(`/tell ${charName}`, charName)
       this.addMessage("[" + charDisplay + "]: " + this.cleanHtml(packet.message), "private-message")
     })
+    // Echoes a tell only if it was sent
     eventBus.$on("outgoing[" + client_packets.PrivateMessage.id + "]", (packet) => {
+      if (!aoClient.canSend()) {
+        return
+      }
       const charName = aoClient.getCharacterName(packet.charId)
       const charDisplay = this.wrapClickAction(`/tell ${charName}`, charName)
       this.addMessage("To [" + charDisplay + "]: " + this.cleanHtml(packet.message), "private-message")

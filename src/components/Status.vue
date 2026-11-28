@@ -7,6 +7,7 @@
         <template v-if="playerName">Connected to {{ connectedServerName }} as {{ playerName }}</template>
         <template v-else>Connected to {{ connectedServerName }}</template>
       </span>
+      <span class="status connecting" v-else-if="connectionStatus == 'reconnecting'">Reconnecting...</span>
       <span class="status disconnected" v-else-if="connectionStatus == 'disconnected'">Disconnected</span>
     </span>
     <v-dialog v-model="dialog" persistent max-width="600px">

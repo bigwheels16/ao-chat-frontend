@@ -111,7 +111,11 @@ export default {
       this.buddyListTree[1].name = "Offline (" + this.buddyListTree[1].children.length + ")"
       this.buddyListTree[2].name = "Recent (" + this.buddyListTree[2].children.length + ")"
     },
+    // Inserts item sorted by sortKey, unless an item with its id is already listed
     insertInOrder(item, itemList, sortKey = "name") {
+      if (itemList.some(existing => existing.id === item.id)) {
+        return
+      }
       for (let i = 0; i < itemList.length; i++) {
         if (itemList[i].name > item[sortKey]) {
           itemList.splice(i, 0, item)
@@ -285,7 +289,8 @@ export default {
       self.buddyListTree[channelIndex].name = "Private Channels (" + self.buddyListTree[channelIndex].children.length + ")"
     })
 
-    eventBus.$on("connectionStatusChanged", function() {
+    // A resumed connection keeps the list
+    eventBus.$on(["sessionStarted", "sessionEnded"], function() {
       self.resetBuddyList()
     })
   }

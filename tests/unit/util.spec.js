@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { connectUrl, serverListUrl, format } from '../../src/lib/util'
+import { connectUrl, resumeUrl, serverListUrl, format } from '../../src/lib/util'
 
 describe('connectUrl', () => {
   it('appends the server id to the base path', () => {
@@ -15,6 +15,13 @@ describe('connectUrl', () => {
   it('rejects URLs that are not WebSocket URLs', () => {
     expect(() => connectUrl('not a url', 'rk5')).toThrow()
     expect(() => connectUrl('https://example.com/connect', 'rk5')).toThrow()
+  })
+})
+
+describe('resumeUrl', () => {
+  it('appends /resume to the server path', () => {
+    expect(resumeUrl('wss://aochat-api.jkbff.com/connect/rk5')).toBe('wss://aochat-api.jkbff.com/connect/rk5/resume')
+    expect(resumeUrl('ws://localhost:7777/connect/rk5?debug=1')).toBe('ws://localhost:7777/connect/rk5/resume?debug=1')
   })
 })
 
